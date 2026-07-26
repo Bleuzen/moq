@@ -2,9 +2,13 @@
 export function isWebTransportUserAgentSupported(userAgent: string): boolean {
 	const normalized = userAgent.toLowerCase();
 
-	// Firefox only allows two concurrent remote-initiated streams:
+	// Firefox <153 only allows two concurrent remote-initiated streams:
 	// https://bugzilla.mozilla.org/show_bug.cgi?id=2046262
-	if (normalized.includes("firefox")) return false;
+	const firefoxMatch = normalized.match(/firefox\/(\d+)/);
+	if (firefoxMatch) {
+		const majorVersion = Number(firefoxMatch[1]);
+		return majorVersion >= 153;
+	}
 
 	// Safari's flow-control window never refills, which permanently stalls sessions:
 	// https://bugs.webkit.org/show_bug.cgi?id=319818
